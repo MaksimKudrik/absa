@@ -1,0 +1,39 @@
+name: Pull notebook from Kaggle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pull-from-kaggle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Kaggle CLI
+        run: pip install kaggle
+      - name: Configure Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+      - name: Pull notebook
+        run: kaggle kernels pull maksimkudrik/absa-improved -p notebooks --metadata
+      - name: Commit pulled changes
+        run: |
+          if ! git diff --quiet -- notebooks; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add notebooks/absa-improved.ipynb notebooks/kernel-metadata.json
+            git commit -m "Sync notebook from Kaggle"
+            git push
+          else
+            echo "No notebook changes to commit."
+          fi
