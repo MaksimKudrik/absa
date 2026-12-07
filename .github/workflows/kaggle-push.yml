@@ -17,8 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Kaggle CLI
-        run: pip install --upgrade kaggle
+      - name: Install Kaggle CLI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir --upgrade six kaggle
+          python -c "import six; from kaggle.api.kaggle_api_extended import KaggleApi; print('Kaggle CLI dependencies OK')"
       - name: Push notebook
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
