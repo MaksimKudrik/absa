@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model weights and generated outputs
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+/kaggle/working/
+/outputs/
+/artifacts/
+
+# Local data (do not commit datasets)
+*.csv
+*.parquet
+*.feather
+/data/
+/datasets/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.kaggle/
