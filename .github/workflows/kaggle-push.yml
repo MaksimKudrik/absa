@@ -2,7 +2,7 @@ name: Sync notebook to Kaggle
 
 on:
   push:
-    branches: [main, kaggle/run-training, kaggle/neutral-improvement]
+    branches: [main, kaggle/run-training, kaggle/neutral-improvement, kaggle/sentiment-head-frozen]
     paths:
       - "notebooks/absa-improved.ipynb"
       - "notebooks/kernel-metadata.json"
