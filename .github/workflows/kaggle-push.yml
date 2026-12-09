@@ -116,7 +116,10 @@ jobs:
           # Always try to commit diagnostics, even if Kaggle training failed.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$RESULT_DIR"
+          # Keep Git commits below GitHub's per-file size limit. The complete
+          # output folder is also uploaded as a downloadable Actions artifact.
+          find "$RESULT_DIR" -type f -size +90M -printf '%p (%s bytes)\\n' > "$RESULT_DIR/large-files-not-committed.txt" || true
+          find "$RESULT_DIR" -type f -size -90M -print0 | xargs -0 -r git add --
           if ! git diff --cached --quiet; then
             git commit -m "Add Kaggle run results for ${COMMIT_SHA:0:12}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -133,3 +136,12 @@ jobs:
             echo "Kaggle run completed, but output download failed." >&2
             exit 1
           fi
+
+      - name: Upload complete Kaggle logs and outputs as an Actions artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-results-${{ github.sha }}
+          path: artifacts/kaggle/${{ github.sha }}/
+          if-no-files-found: warn
+          retention-days: 30
