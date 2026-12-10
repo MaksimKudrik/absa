@@ -36,7 +36,7 @@ jobs:
                   lines = source.splitlines()
                   if lines and lines[0].lstrip().startswith("%%"):
                       continue
-                  cleaned = "\\n".join(
+                  cleaned = "\n".join(
                       line for line in lines
                       if not line.lstrip().startswith(("!", "%"))
                   )
