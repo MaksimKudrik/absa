@@ -1,0 +1,50 @@
+name: Notebook syntax validation
+
+on:
+  push:
+    branches:
+      - experiment/absa-v3-review
+    paths:
+      - notebooks/absa-improved.ipynb
+      - .github/workflows/notebook-syntax.yml
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Parse notebook Python cells
+        run: |
+          python - <<'PY'
+          import ast
+          import json
+          from pathlib import Path
+
+          path = Path("notebooks/absa-improved.ipynb")
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          checked = 0
+          for index, cell in enumerate(notebook.get("cells", [])):
+              if cell.get("cell_type") != "code":
+                  continue
+              source = "".join(cell.get("source", []))
+              lines = source.splitlines()
+              if lines and lines[0].lstrip().startswith("%%"):
+                  continue
+              cleaned = "\n".join(
+                  line for line in lines
+                  if not line.lstrip().startswith(("!", "%"))
+              )
+              if not cleaned.strip():
+                  continue
+              try:
+                  ast.parse(cleaned, filename=f"cell-{index}")
+              except SyntaxError as exc:
+                  raise SystemExit(
+                      f"Syntax error in notebook cell {index}, line {exc.lineno}: {exc.msg}"
+                  ) from exc
+              checked += 1
+          print(f"Python syntax OK: {checked} notebook cells checked.")
+          PY
