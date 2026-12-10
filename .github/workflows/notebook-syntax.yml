@@ -6,6 +6,7 @@ on:
       - experiment/absa-v3-review
     paths:
       - notebooks/absa-improved.ipynb
+      - notebooks/absa-colab.ipynb
       - .github/workflows/notebook-syntax.yml
 
 jobs:
@@ -23,28 +24,30 @@ jobs:
           import json
           from pathlib import Path
 
-          path = Path("notebooks/absa-improved.ipynb")
-          notebook = json.loads(path.read_text(encoding="utf-8"))
           checked = 0
-          for index, cell in enumerate(notebook.get("cells", [])):
-              if cell.get("cell_type") != "code":
+          for path in (Path("notebooks/absa-improved.ipynb"), Path("notebooks/absa-colab.ipynb")):
+              if not path.exists():
                   continue
-              source = "".join(cell.get("source", []))
-              lines = source.splitlines()
-              if lines and lines[0].lstrip().startswith("%%"):
-                  continue
-              cleaned = "\n".join(
-                  line for line in lines
-                  if not line.lstrip().startswith(("!", "%"))
-              )
-              if not cleaned.strip():
-                  continue
-              try:
-                  ast.parse(cleaned, filename=f"cell-{index}")
-              except SyntaxError as exc:
-                  raise SystemExit(
-                      f"Syntax error in notebook cell {index}, line {exc.lineno}: {exc.msg}"
-                  ) from exc
-              checked += 1
+              notebook = json.loads(path.read_text(encoding="utf-8"))
+              for index, cell in enumerate(notebook.get("cells", [])):
+                  if cell.get("cell_type") != "code":
+                      continue
+                  source = "".join(cell.get("source", []))
+                  lines = source.splitlines()
+                  if lines and lines[0].lstrip().startswith("%%"):
+                      continue
+                  cleaned = "\\n".join(
+                      line for line in lines
+                      if not line.lstrip().startswith(("!", "%"))
+                  )
+                  if not cleaned.strip():
+                      continue
+                  try:
+                      ast.parse(cleaned, filename=f"{path}:cell-{index}")
+                  except SyntaxError as exc:
+                      raise SystemExit(
+                          f"Syntax error in {path}, cell {index}, line {exc.lineno}: {exc.msg}"
+                      ) from exc
+                  checked += 1
           print(f"Python syntax OK: {checked} notebook cells checked.")
           PY
