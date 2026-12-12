@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - kaggle/sentiment-head-frozen
+      - experiment/absa-v3-review
     paths:
       - "notebooks/absa-improved.ipynb"
       - "notebooks/kernel-metadata.json"
